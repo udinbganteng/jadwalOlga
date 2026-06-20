@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #e0e7ff;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --border-color: #e2e8f0;
+            --radius: 12px;
+            --transition: all 0.25s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* --- CONTAINER APP --- */
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 1rem;
+        }
+
+        header {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* --- NAVIGATION HARI (Scrollable on Mobile) --- */
+        .days-nav {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .days-nav::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .day-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+            white-space: nowrap;
+            flex: 1 0 auto;
+            text-align: center;
+        }
+
+        .day-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        /* --- MAIN CARD --- */
+        .main-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* --- INPUT FORM --- */
+        .input-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-form input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-form input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .btn-add {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-add:hover {
+            background: var(--primary-hover);
+        }
+
+        /* --- TO-DO LIST & ANIMATIONS --- */
+        .todo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .todo-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        /* Custom Checkbox Style */
+        .todo-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            background: #fff;
+        }
+
+        .todo-checkbox:checked {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            animation: pop 0.2s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .todo-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .todo-text {
+            font-size: 0.95rem;
+            transition: var(--transition);
+            word-break: break-word;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Action Buttons */
+        .todo-actions {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .btn-action {
+            background: transparent;
+            border: none;
+            padding: 0.4rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-edit:hover { background: var(--primary-light); color: var(--primary); }
+        .btn-delete:hover { background: #fee2e2; color: var(--accent-danger); }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 2rem 0;
+        }
+
+        /* --- DESKTOP OPTIMIZATION --- */
+        @media (min-width: 768px) {
+            body { padding: 2rem; }
+            .app-container { margin-top: 2rem; }
+            .days-nav {
+                overflow-x: visible;
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+            }
+            .day-btn { padding: 0.75rem 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>Weekly Tracker</h1>
+            <p id="current-date-string">Memuat tanggal...</p>
+        </header>
+
+        <nav class="days-nav" id="days-nav"></nav>
+
+        <main class="main-card">
+            <div class="card-header">
+                <h2 id="active-day-title">Hari</h2>
+            </div>
+
+            <form class="input-form" id="todo-form">
+                <input type="text" id="todo-input" placeholder="Tambah tugas baru..." required autocomplete="off">
+                <button type="submit" class="btn-add" id="btn-submit">Tambah</button>
+            </form>
+
+            <ul class="todo-list" id="todo-list"></ul>
+        </main>
+    </div>
+
+    <script>
+        // --- CONFIGURATION & INITIALIZATION ---
+        const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        
+        // Struktur data default jika local storage kosong
+        const defaultData = {
+            Senin: [], Selasa: [], Rabu: [], Kamis: [], Jumat: [], Sabtu: [], Minggu: []
+        };
+
+        let appData = JSON.parse(localStorage.getItem('weekly_todo_data')) || defaultData;
+        let lastResetDate = localStorage.getItem('weekly_todo_last_reset');
+
+        // State aplikasi
+        let currentDayIndex = new Date().getDay(); // 0 (Minggu) - 6 (Sabtu)
+        let activeDay = DAYS[currentDayIndex]; 
+        let editingIndex = null;
+
+        // DOM Elements
+        const daysNav = document.getElementById('days-nav');
+        const activeDayTitle = document.getElementById('active-day-title');
+        const currentDateString = document.getElementById('current-date-string');
+        const todoForm = document.getElementById('todo-form');
+        const todoInput = document.getElementById('todo-input');
+        const btnSubmit = document.getElementById('btn-submit');
+        const todoList = document.getElementById('todo-list');
+
+        // --- CORE FUNCTIONS ---
+
+        // Simpan ke Local Storage
+        function saveToLocalStorage() {
+            localStorage.setItem('weekly_todo_data', JSON.stringify(appData));
+        }
+
+        // Fitur Reset Otomatis 7 Hari Sekali
+        function checkAndResetWeekly() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Menyamakan waktu ke jam 12 malam agar hitungan hari akurat
+
+            if (!lastResetDate) {
+                // Jika web baru pertama kali dibuka, set tanggal reset pertama hari ini
+                localStorage.setItem('weekly_todo_last_reset', today.toISOString());
+                return;
+            }
+
+            const lastReset = new Date(lastResetDate);
+            const timeDiff = today.getTime() - lastReset.getTime();
+            const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+
+            // Jika sudah 7 hari atau lebih sejak reset terakhir
+            if (daysDiff >= 7) {
+                // Lakukan reset status checklist (completed = false) tanpa hapus teks
+                for (const day in appData) {
+                    appData[day].forEach(todo => todo.completed = false);
+                }
+                saveToLocalStorage();
+                // Update tanggal reset terbaru
+                localStorage.setItem('weekly_todo_last_reset', today.toISOString());
+            }
+        }
+
+        // Render Navigasi Hari
+        function renderNavigation() {
+            daysNav.innerHTML = '';
+            // Susun urutan tombol dari Senin s.d Minggu di UI agar rapi secara kalender kerja
+            const orderUI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+            
+            orderUI.forEach(day => {
+                const btn = document.createElement('button');
+                btn.className = `day-btn ${day === activeDay ? 'active' : ''}`;
+                btn.innerText = day;
+                btn.addEventListener('click', () => {
+                    activeDay = day;
+                    editingIndex = null;
+                    btnSubmit.innerText = "Tambah";
+                    renderNavigation();
+                    renderTodoList();
+                });
+                daysNav.appendChild(btn);
+            });
+        }
+
+        // Render Daftar To-Do
+        function renderTodoList() {
+            activeDayTitle.innerText = `Daftar Tugas ${activeDay}`;
+            todoList.innerHTML = '';
+
+            const currentTodos = appData[activeDay] || [];
+
+            if (currentTodos.length === 0) {
+                todoList.innerHTML = `<li class="empty-state">Belum ada tugas untuk hari ${activeDay}.</li>`;
+                return;
+            }
+
+            currentTodos.forEach((todo, index) => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+
+                li.innerHTML = `
+                    <div class="todo-left" onclick="toggleTodo(${index})">
+                        <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+                        <span class="todo-text">${escapeHTML(todo.text)}</span>
+                    </div>
+                    <div class="todo-actions">
+                        <button class="btn-action btn-edit" onclick="startEdit(${index}, event)">✏️</button>
+                        <button class="btn-action btn-delete" onclick="deleteTodo(${index}, event)">🗑️</button>
+                    </div>
+                `;
+                todoList.appendChild(li);
+            });
+        }
+
+        // --- CRUD ACTIONS ---
+
+        // Tambah & Update Tugas
+        todoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = todoInput.value.trim();
+            if (!text) return;
+
+            if (editingIndex !== null) {
+                // Mode Edit
+                appData[activeDay][editingIndex].text = text;
+                editingIndex = null;
+                btnSubmit.innerText = "Tambah";
+            } else {
+                // Mode Tambah Baru
+                appData[activeDay].push({ text: text, completed: false });
+            }
+
+            saveToLocalStorage();
+            renderTodoList();
+            todoForm.reset();
+        });
+
+        // Ubah Status Ceklis
+        window.toggleTodo = function(index) {
+            appData[activeDay][index].completed = !appData[activeDay][index].completed;
+            saveToLocalStorage();
+            renderTodoList();
+        };
+
+        // Mempersiapkan Edit
+        window.startEdit = function(index, event) {
+            event.stopPropagation(); // Mencegah trigger fungsi toggleTodo
+            editingIndex = index;
+            todoInput.value = appData[activeDay][index].text;
+            btnSubmit.innerText = "Simpan";
+            todoInput.focus();
+        };
+
+        // Hapus Tugas
+        window.deleteTodo = function(index, event) {
+            event.stopPropagation(); // Mencegah trigger fungsi toggleTodo
+            if(confirm("Hapus tugas ini?")) {
+                appData[activeDay].splice(index, 1);
+                // Jika sedang mengedit item yang dihapus, batalkan mode edit
+                if (editingIndex === index) {
+                    editingIndex = null;
+                    btnSubmit.innerText = "Tambah";
+                    todoForm.reset();
+                }
+                saveToLocalStorage();
+                renderTodoList();
+            }
+        };
+
+        // --- UTILITIES ---
+        
+        // Pencegahan XSS (Keamanan input teks)
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function(match) {
+                const escapeChars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+                return escapeChars[match];
+            });
+        }
+
+        // Tampilkan info tanggal hari ini di header
+        function displayCurrentDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateString.innerText = new Date().toLocaleDateString('id-ID', options);
+        }
+
+        // --- APP LIFE CYCLE ---
+        checkAndResetWeekly();
+        displayCurrentDate();
+        renderNavigation();
+        renderTodoList();
+
+    </script>
+</body>
+</html>
